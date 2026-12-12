@@ -288,6 +288,14 @@
       langToggle.setAttribute('title', isAr ? 'English' : 'العربية');
     }
 
+    // Image alt text (for language toggle)
+    document.querySelectorAll('[data-i18n-alt]').forEach(function (el) {
+      const key = el.getAttribute('data-i18n-alt');
+      if (dict[key] !== undefined) {
+        el.setAttribute('alt', dict[key]);
+      }
+    });
+
     // Update meta description lightly
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
