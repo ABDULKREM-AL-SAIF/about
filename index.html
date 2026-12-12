@@ -1,654 +1,579 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>abdulkrem@portfolio:~</title>
-  <style>
-    :root {
-      --bg:  #0e1512;
-      --tm:  #121a16;
-      --bd:  #1e3a2a;
-      --gr:  #7ecfa0;
-      --gr2: #a0dbb8;
-      --gr3: #234e35;
-      --cy:  #5ecad8;
-      --pu:  #b89ed4;
-      --or:  #d4956a;
-      --am:  #c8b84a;
-      --wh:  #cce0d4;
-      --mu:  #4a7060;
-    }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--gr);
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 14px;
-      line-height: 1.6;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: var(--bg); }
-    ::-webkit-scrollbar-thumb { background: var(--gr3); border-radius: 3px; }
-
-    /* ── MATRIX RAIN ── */
-    #mx {
-      position: fixed; inset: 0;
-      pointer-events: none; z-index: 0;
-      opacity: 0.045;
-    }
-
-    /* ── CRT SCANLINES ── */
-    .scl {
-      position: fixed; inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 1px,
-        rgba(0,0,0,.13) 1px,
-        rgba(0,0,0,.13) 2px
-      );
-      pointer-events: none; z-index: 9998;
-      animation: flicker 14s infinite;
-    }
-    @keyframes flicker {
-      0%,95%,100% { opacity:1; }
-      96% { opacity:.96; }
-      98% { opacity:.92; }
-      99% { opacity:1; }
-    }
-
-    /* ── CRT VIGNETTE ── */
-    .vig {
-      position: fixed; inset: 0;
-      background: radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,.55) 100%);
-      pointer-events: none; z-index: 9997;
-    }
-
-    /* ── BOOT SCREEN ── */
-    #boot {
-      position: fixed; inset: 0;
-      background: #000; z-index: 9999;
-      padding: 28px 38px;
-      font-size: 12.5px;
-      color: #7ecfa0;
-      overflow: auto;
-    }
-    .bios-h {
-      color: #888; font-size: .84em;
-      border-bottom: 1px solid #1a1a1a;
-      padding-bottom: 8px; margin-bottom: 14px;
-      letter-spacing: 1px;
-    }
-    .b-ok   { color: #7ecfa0; }
-    .b-info { color: #5ecad8; }
-    .b-warn { color: #c8b84a; }
-    #boot-bar-wrap { margin: 10px 0 4px; }
-    #boot-bar {
-      display: inline-block;
-      color: #7ecfa0; letter-spacing: 0;
-      font-size: 1em;
-    }
-
-    /* ── PAGE ── */
-    .page {
-      position: relative; z-index: 1;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 22px 14px 70px;
-    }
-
-    /* ── TERMINAL WINDOW ── */
-    .tw {
-      background: var(--tm);
-      border: 1px solid var(--bd);
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow:
-        0 0 0 1px rgba(126,207,160,.04),
-        0 0 50px rgba(126,207,160,.06),
-        0 28px 70px rgba(0,0,0,.65);
-    }
-
-    /* Title bar */
-    .tbar {
-      background: #0c130c;
-      padding: 10px 18px;
-      display: flex; align-items: center; gap: 12px;
-      border-bottom: 1px solid var(--bd);
-    }
-    .dots { display: flex; gap: 7px; }
-    .dot { width: 12px; height: 12px; border-radius: 50%; }
-    .dr { background: #ff5f56; }
-    .dy { background: #ffbd2e; }
-    .dg { background: #27c93f; }
-    .tbar-lbl { color: var(--mu); font-size: .78em; flex: 1; text-align: center; }
-    .tbar-badge {
-      font-size: .7em; color: var(--gr3);
-      border: 1px solid var(--gr3);
-      padding: 1px 8px; border-radius: 10px;
-    }
-
-    /* Body */
-    .tbody { padding: 22px 26px 28px; }
-
-    /* ── PROMPT PARTS ── */
-    .pu { color: var(--gr2); font-weight: bold; }
-    .ph { color: var(--cy); font-weight: bold; }
-    .pp { color: var(--pu); }
-    .ps { color: var(--wh); }
-    .pc { color: var(--wh); }
-
-    /* ── CURSOR ── */
-    .cur {
-      display: inline-block;
-      width: 8px; height: 1em;
-      background: var(--gr);
-      vertical-align: text-bottom;
-      animation: blink 1s step-end infinite;
-    }
-    @keyframes blink { 50% { opacity: 0; } }
-
-    /* ── FADE IN ── */
-    .fi { animation: fadein .35s ease forwards; }
-    @keyframes fadein { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
-
-    /* ── NEOFETCH GRID ── */
-    .neo {
-      display: grid;
-      grid-template-columns: 160px 1fr;
-      gap: 22px;
-      margin: 8px 0 10px 14px;
-    }
-    @media (max-width:560px) { .neo { grid-template-columns: 1fr; } .na { display:none; } }
-    .na {
-      color: var(--gr2); white-space: pre;
-      font-size: .77em; line-height: 1.28;
-      text-shadow: 0 0 14px rgba(126,207,160,.3);
-    }
-    .nrow { margin-bottom: 6px; font-size: .87em; }
-    .nk { color: var(--gr2); font-weight: bold; display: inline-block; min-width: 85px; }
-    .nv { color: var(--wh); }
-    .nclr { display: flex; gap: 4px; margin-top: 12px; }
-    .nc { width: 18px; height: 10px; border-radius: 2px; }
-
-    /* ── CARDS ── */
-    .cards { margin: 8px 0 8px 14px; }
-    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px,1fr)); gap: 12px; margin-top: 10px; }
-    .card {
-      background: #050a05;
-      border: 1px solid var(--bd);
-      border-left: 3px solid var(--gr3);
-      border-radius: 6px;
-      padding: 13px;
-      transition: border-color .2s, box-shadow .2s;
-      position: relative;
-    }
-    .card:hover { border-left-color: var(--gr); box-shadow: 0 0 16px rgba(126,207,160,.07); }
-    .ct { color: var(--cy); font-weight: bold; font-size: .9em; margin-bottom: 4px; }
-    .co { color: var(--or); font-size: .84em; margin: 2px 0; }
-    .cd { color: var(--mu); font-size: .78em; margin-bottom: 8px; }
-    .cl { padding-left: 15px; }
-    .cl li { font-size: .84em; margin: 3px 0; color: #8aaa8a; }
-    .ctool {
-      margin-top: 9px; padding-top: 8px;
-      border-top: 1px solid var(--bd);
-      font-size: .79em; color: var(--mu);
-    }
-    .ctool span { color: var(--gr); }
-
-    /* ── SKILLS ── */
-    .sk-out { margin: 8px 0 8px 14px; }
-    .sk-g { display: grid; grid-template-columns: repeat(auto-fit,minmax(195px,1fr)); gap: 13px; margin-top: 10px; }
-    .sk-l { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: .83em; }
-    .sk-n { color: var(--cy); }
-    .sk-p { color: var(--mu); }
-    .sk-b { height: 5px; background: #0a140a; border-radius: 3px; overflow: hidden; border: 1px solid var(--bd); }
-    .sk-f { height: 100%; background: linear-gradient(90deg, var(--gr), var(--cy)); width: 0; border-radius: 3px; transition: width 1.15s cubic-bezier(.4,0,.2,1); }
-
-    /* ── MISC ── */
-    .cmt { color: var(--gr3); font-size: .79em; font-style: italic; margin-bottom: 7px; }
-    .smry {
-      margin: 8px 0 8px 18px;
-      border-left: 2px solid var(--gr3);
-      padding-left: 14px;
-      color: #8aaa8a; font-size: .88em; line-height: 1.95;
-    }
-    .jout { margin: 8px 0 8px 14px; font-size: .88em; color: var(--mu); line-height: 2.1; }
-    .jk { color: var(--pu); }
-    .jv { color: var(--or); }
-    .org-c { border-color: #3a2a00 !important; }
-    .org-c:hover { border-left-color: var(--am) !important; }
-    a { color: var(--cy); text-decoration: none; }
-    a:hover { color: var(--gr); text-decoration: underline; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Abdulkarim Al Shammari — Junior Data Scientist specializing in Python, data analysis, and machine learning. Portfolio and resume." />
+  <title>Abdulkarim Al Shammari | Junior Data Scientist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Header / Nav -->
+  <header class="site-header" id="site-header">
+    <nav class="nav container">
+      <a class="brand" href="#home" aria-label="Go to top">
+        <span class="brand-mark">AA</span>
+        <span class="brand-name" data-i18n="brand.name">Abdulkarim</span>
+      </a>
 
-<canvas id="mx"></canvas>
-<div class="scl"></div>
-<div class="vig"></div>
+      <ul class="nav-menu" id="nav-menu">
+        <li><a class="nav-link" href="#about" data-i18n="nav.about">About</a></li>
+        <li><a class="nav-link" href="#skills" data-i18n="nav.skills">Skills</a></li>
+        <li><a class="nav-link" href="#experience" data-i18n="nav.experience">Experience</a></li>
+        <li><a class="nav-link" href="#projects" data-i18n="nav.projects">Projects</a></li>
+        <li><a class="nav-link" href="#education" data-i18n="nav.education">Education</a></li>
+        <li><a class="nav-link nav-link--cta" href="#contact" data-i18n="nav.contact">Contact</a></li>
+      </ul>
 
-<!-- BOOT SCREEN -->
-<div id="boot">
-  <div class="bios-h">
-    Portfolio-UEFI v3.0 | Abdulkrem Al-Saif Systems | Saudi Arabia 🇸🇦
-  </div>
-  <div id="blines"></div>
-</div>
-
-<div class="page">
-  <div class="tw">
-    <div class="tbar">
-      <div class="dots">
-        <div class="dot dr"></div>
-        <div class="dot dy"></div>
-        <div class="dot dg"></div>
+      <div class="nav-actions">
+        <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch to Arabic" title="العربية">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M3 12h18M12 3c2.5 2.5 4 5.5 4 9s-1.5 6.5-4 9c-2.5-2.5-4-5.5-4-9s1.5-6.5 4-9Z" stroke="currentColor" stroke-width="1.4"/></svg>
+          <span id="lang-toggle-label">AR</span>
+        </button>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+          <span></span><span></span><span></span>
+        </button>
       </div>
-      <div class="tbar-lbl">abdulkrem@portfolio:~ — Bash — 140×42</div>
-      <div class="tbar-badge">✓ SSH</div>
-    </div>
-    <div class="tbody" id="tbody"></div>
-  </div>
-</div>
+    </nav>
+  </header>
 
-<script>
-/* ============================================================
- * MATRIX RAIN
- * ============================================================ */
-(function () {
-  const c = document.getElementById('mx');
-  const x = c.getContext('2d');
-  const CH = 'アイウエオカキクケコサシスセタチツナ01アBCDF@#%';
-  let cols, drops;
-  function resize() {
-    c.width = innerWidth; c.height = innerHeight;
-    cols = Math.floor(innerWidth / 16);
-    drops = Array.from({ length: cols }, () => Math.random() * innerHeight / 16);
-  }
-  resize();
-  addEventListener('resize', resize);
-  setInterval(() => {
-    x.fillStyle = 'rgba(0,0,0,.05)';
-    x.fillRect(0, 0, c.width, c.height);
-    x.fillStyle = '#7ecfa0';
-    x.font = '14px monospace';
-    drops.forEach((y, i) => {
-      x.fillText(CH[Math.floor(Math.random() * CH.length)], i * 16, y * 16);
-      if (y * 16 > c.height && Math.random() > .978) drops[i] = 0;
-      else drops[i] += 1;
-    });
-  }, 60);
-})();
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="hero-bg" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+      </div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow reveal">
+            <span class="eyebrow-dot"></span>
+            <span data-i18n="hero.eyebrow">Based in Riyadh, Saudi Arabia</span>
+          </p>
+          <h1 class="hero-title reveal" data-i18n-html="hero.title">
+            Hi, I'm <span class="text-accent">Abdulkarim</span><br />
+            Al Shammari
+          </h1>
+          <p class="hero-subtitle reveal">
+            <span data-i18n="hero.subtitle">Junior Data Scientist</span>
+            <span class="divider">|</span>
+            <span data-i18n="hero.subtitle2">Python &amp; Machine Learning</span>
+          </p>
+          <p class="hero-lead reveal" data-i18n="hero.lead">
+            I turn raw data into clear insights and practical solutions — from exploratory analysis
+            and visualization to machine learning and Python-based applications.
+          </p>
+          <div class="hero-actions reveal">
+            <a class="btn btn-primary" href="#contact">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m22 6-10 7L2 6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span data-i18n="hero.cta">Get in touch</span>
+            </a>
+            <a class="btn btn-ghost" href="#projects">
+              <span data-i18n="hero.work">View my work</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+          <div class="hero-socials reveal">
+            <a class="social-link" href="https://linkedin.com/in/abdulkremalsaif" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.61 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM3.56 20.45h3.56V9H3.56v11.45Z"/></svg>
+            </a>
+            <a class="social-link" href="https://github.com/ABDULKREM-AL-SAIF" target="_blank" rel="noopener noreferrer" aria-label="Personal website / GitHub">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49v-1.72c-2.78.62-3.37-1.37-3.37-1.37-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.85.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.05A9.36 9.36 0 0 1 12 6.95c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9v2.82c0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/></svg>
+            </a>
+            <a class="social-link" href="mailto:abdulkrem.alsaif@gmail.com" aria-label="Email">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m22 6-10 7L2 6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </div>
 
-/* ============================================================
- * BOOT SEQUENCE
- * ============================================================ */
-const blines = document.getElementById('blines');
-const BOOT = [
-  { c: 'b-info', t: 'Portfolio OS — UEFI Firmware 3.0' },
-  { c: 'b-info', t: '' },
-  { c: 'b-ok',   t: '[  OK  ] Initializing CPU: Data-Science-Core × 8 @ 3.6 GHz' },
-  { c: 'b-ok',   t: '[  OK  ] RAM: 16 GB — Python 3.12 environment loaded' },
-  { c: 'b-ok',   t: '[  OK  ] Mounting /home/abdulkrem ... done' },
-  { c: 'b-ok',   t: '[  OK  ] Importing numpy · pandas · plotly ... done' },
-  { c: 'b-ok',   t: '[  OK  ] Activating ML pipeline ... done' },
-  { c: 'b-ok',   t: '[  OK  ] Loading portfolio database ... done' },
-  { c: 'b-ok',   t: '[  OK  ] Verifying Saudi Council of Engineers credentials ... done' },
-  { c: 'b-ok',   t: '[  OK  ] All services started successfully.' },
-  { c: 'b-info', t: '' },
-  { c: 'b-info', t: 'Loading  [                    ]  0%', bar: true },
-  { c: 'b-info', t: '' },
-];
+        <div class="hero-visual reveal">
+          <div class="portrait-card">
+            <div class="portrait-ring">
+              <div class="portrait-avatar" aria-hidden="true">
+                <span>AA</span>
+              </div>
+            </div>
+            <div class="portrait-status">
+              <span class="status-dot"></span>
+              <span data-i18n="hero.status">Open to opportunities</span>
+            </div>
+            <div class="portrait-stats">
+              <div class="stat">
+                <span class="stat-num">6+</span>
+                <span class="stat-label" data-i18n="hero.stat.projects">Projects</span>
+              </div>
+              <div class="stat">
+                <span class="stat-num">2</span>
+                <span class="stat-label" data-i18n="hero.stat.roles">Roles</span>
+              </div>
+              <div class="stat">
+                <span class="stat-num" data-i18n="hero.stat.degreeNum">BSc</span>
+                <span class="stat-label" data-i18n="hero.stat.degree">CS Degree</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a class="scroll-hint" href="#about" aria-label="Scroll to about section">
+        <span data-i18n="hero.scroll">Scroll</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-5-5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </section>
 
-let bi = 0, barEl = null;
+    <!-- About -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="about.eyebrow">About me</span></p>
+          <h2 class="section-title" data-i18n-html="about.title">A bit about <span class="text-accent">who I am</span></h2>
+        </div>
+        <div class="about-grid">
+          <div class="about-text reveal">
+            <p data-i18n-html="about.p1">
+              I'm a <strong>Junior Data Scientist</strong> with a BSc in Computer Science and hands-on
+              project experience in data analysis, visualization, classical machine learning, and
+              Python-based application development.
+            </p>
+            <p data-i18n-html="about.p2">
+              I've built analytical projects using <strong>Pandas</strong> and <strong>Plotly</strong>,
+              as well as an internal records-management system using <strong>FastAPI</strong>,
+              <strong>SQLAlchemy</strong>, and <strong>SQLite</strong>. I'm passionate about applying
+              data-driven methods to solve practical business problems and turning complex information
+              into clear, actionable stories.
+            </p>
+            <div class="about-signature">
+              <div class="signature-line"></div>
+              <span data-i18n="name.full">Abdulkarim Al Shammari</span>
+            </div>
+          </div>
+          <div class="about-cards reveal">
+            <div class="info-card">
+              <div class="info-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.2a7 7 0 1 1 14 0c0 5-7 11.2-7 11.2Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.7" stroke="currentColor" stroke-width="1.7"/></svg>
+              </div>
+              <div>
+                <p class="info-label" data-i18n="about.location.label">Location</p>
+                <p class="info-value" data-i18n="about.location.value">Riyadh, Saudi Arabia</p>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v10H7l-3 3V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <p class="info-label" data-i18n="about.languages.label">Languages</p>
+                <p class="info-value" data-i18n="about.languages.value">Arabic &amp; English</p>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 8 9-4 9 4-9 4-9-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7 10v4c0 1.7 2.2 3 5 3s5-1.3 5-3v-4" stroke="currentColor" stroke-width="1.7"/></svg>
+              </div>
+              <div>
+                <p class="info-label" data-i18n="about.education.label">Education</p>
+                <p class="info-value" data-i18n="about.education.value">BSc Computer Science, Hail University</p>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 14.9 8.3 21 9.3l-4.5 4.4 1.1 6.3-5.6-3.1L6.4 20l1.1-6.3L3 9.3l6.1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <p class="info-label" data-i18n="about.focus.label">Focus</p>
+                <p class="info-value" data-i18n="about.focus.value">Data Science &amp; Machine Learning</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-function runBoot() {
-  if (bi >= BOOT.length) {
-    animateBar(() => {
-      setTimeout(() => {
-        const boot = document.getElementById('boot');
-        boot.style.transition = 'opacity .55s ease';
-        boot.style.opacity = '0';
-        setTimeout(() => { boot.style.display = 'none'; startTerm(); }, 560);
-      }, 200);
-    });
-    return;
-  }
-  const s = BOOT[bi++];
-  const d = document.createElement('div');
-  d.className = s.c;
-  d.textContent = s.t;
-  if (s.bar) {
-    barEl = d;
-    blines.appendChild(d);
-    // We'll animate after all lines are printed
-  } else {
-    if (s.t === '' && bi > 2) { /* skip big gap at end */ }
-    blines.appendChild(d);
-  }
-  window.scrollTo(0, 9999);
-  setTimeout(runBoot, s.t === '' ? 60 : 95);
-}
+    <!-- Skills -->
+    <section class="section section-alt" id="skills">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="skills.eyebrow">Skills</span></p>
+          <h2 class="section-title" data-i18n-html="skills.title">Tools &amp; technologies <span class="text-accent">I work with</span></h2>
+          <p class="section-lead" data-i18n="skills.lead">A practical toolkit I use to analyze data, build models, and deliver useful applications.</p>
+        </div>
 
-function animateBar(done) {
-  if (!barEl) { done(); return; }
-  const fills = '████████████████████';
-  let p = 0;
-  const iv = setInterval(() => {
-    p++;
-    const filled = fills.slice(0, Math.floor(p / 5));
-    const empty  = '                    '.slice(filled.length);
-    barEl.textContent = `Loading  [${filled}${empty}]  ${p}%`;
-    window.scrollTo(0, 9999);
-    if (p >= 100) { clearInterval(iv); setTimeout(done, 200); }
-  }, 18);
-}
+        <div class="skills-grid">
+          <div class="skill-card reveal">
+            <div class="skill-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 9-3 3 3 3M16 9l3 3-3 3M13 7l-2 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="skill-title" data-i18n="skills.programming">Programming</h3>
+            <div class="tags">
+              <span class="tag">Python</span>
+              <span class="tag">Java</span>
+            </div>
+          </div>
 
-/* ============================================================
- * TERMINAL ENGINE
- * ============================================================ */
-const tbody = document.getElementById('tbody');
+          <div class="skill-card reveal">
+            <div class="skill-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 10h2m6-6h2m6 9h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3 class="skill-title" data-i18n="skills.analysis">Data Analysis</h3>
+            <div class="tags">
+              <span class="tag">Pandas</span>
+              <span class="tag">NumPy</span>
+              <span class="tag">Exploratory Data Analysis</span>
+            </div>
+          </div>
 
-const pr = () =>
-  '<span class="pu">abdulkrem</span><span class="ps">@</span>' +
-  '<span class="ph">portfolio</span><span class="ps">:</span>' +
-  '<span class="pp">~</span><span class="ps">$</span> ';
+          <div class="skill-card reveal">
+            <div class="skill-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19h16M6 16V9m6 7V5m6 11v-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="6" cy="7" r="1" fill="currentColor"/><circle cx="12" cy="3.5" r="1" fill="currentColor"/><circle cx="18" cy="6.5" r="1" fill="currentColor"/></svg>
+            </div>
+            <h3 class="skill-title" data-i18n="skills.viz">Visualization</h3>
+            <div class="tags">
+              <span class="tag">Matplotlib</span>
+              <span class="tag">Seaborn</span>
+              <span class="tag">Plotly</span>
+            </div>
+          </div>
 
-function sd() { requestAnimationFrame(() => window.scrollTo({ top: 9e6, behavior: 'smooth' })); }
+          <div class="skill-card reveal">
+            <div class="skill-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 3H7a2 2 0 0 0-2 2v2a2 2 0 0 1-2 2 2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h2M15 3h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0-2 2v2a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3 class="skill-title" data-i18n="skills.ml">Machine Learning</h3>
+            <div class="tags">
+              <span class="tag" data-i18n="skills.ml.classical">Classical ML</span>
+              <span class="tag" data-i18n="skills.ml.regression">Regression</span>
+              <span class="tag" data-i18n="skills.ml.classification">Classification</span>
+            </div>
+          </div>
 
-function addBr() { tbody.appendChild(document.createElement('br')); }
+          <div class="skill-card reveal">
+            <div class="skill-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6" stroke="currentColor" stroke-width="1.8"/><path d="M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6" stroke="currentColor" stroke-width="1.8"/></svg>
+            </div>
+            <h3 class="skill-title" data-i18n="skills.db">Databases</h3>
+            <div class="tags">
+              <span class="tag">SQL</span>
+              <span class="tag">SQLite</span>
+              <span class="tag">SQLAlchemy</span>
+            </div>
+          </div>
 
-function typeCmd(cmd, cb) {
-  const line = document.createElement('div');
-  const txt  = document.createElement('span');
-  txt.className = 'pc';
-  const cur  = document.createElement('span');
-  cur.className = 'cur';
-  line.innerHTML = pr();
-  line.appendChild(txt);
-  line.appendChild(cur);
-  tbody.appendChild(line);
-  let i = 0;
-  const iv = setInterval(() => {
-    txt.textContent += cmd[i++];
-    sd();
-    if (i >= cmd.length) { clearInterval(iv); cur.remove(); setTimeout(cb, 160); }
-  }, 46);
-}
+          <div class="skill-card reveal">
+            <div class="skill-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m7 9.8V14c0 1.7 2.2 3 5 3s5-1.3 5-3V9.8" stroke="currentColor" stroke-width="1.8"/></svg>
+            </div>
+            <h3 class="skill-title" data-i18n="skills.web">Web &amp; Environment</h3>
+            <div class="tags">
+              <span class="tag">FastAPI</span>
+              <span class="tag">Flask</span>
+              <span class="tag" data-i18n="skills.frontend">Front-End</span>
+              <span class="tag">Linux</span>
+              <span class="tag">Ubuntu</span>
+              <span class="tag">NGINX</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-function addOut(html, afterFn) {
-  const d = document.createElement('div');
-  d.className = 'fi';
-  d.innerHTML = html;
-  tbody.appendChild(d);
-  if (afterFn) afterFn();
-  sd();
-}
+    <!-- Experience -->
+    <section class="section" id="experience">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="exp.eyebrow">Experience</span></p>
+          <h2 class="section-title" data-i18n-html="exp.title">Where I've <span class="text-accent">contributed</span></h2>
+          <p class="section-lead" data-i18n="exp.lead">Professional roles where I built practical skills in development and IT support.</p>
+        </div>
 
-/* ============================================================
- * ASCII ART  (bar-chart / data science theme)
- * ============================================================ */
-const ART = [
-'  .────────────.',
-'  | ▓          |',
-'  | ▓ ▓        |',
-'  | ▓ ▓ ▓      |',
-'  | ▓ ▓ ▓ ▓    |',
-'  | ▓ ▓ ▓ ▓ ▓  |',
-'  |_DATA_SCI___|',
-'    |         | ',
-'  ══╧═════════╧══',
-].join('\n');
+        <div class="timeline">
+          <article class="timeline-item reveal">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="timeline-card">
+              <div class="timeline-meta">
+                <span class="timeline-date" data-i18n="exp.hayat.date">May 2025</span>
+                <span class="timeline-place" data-i18n="exp.hayat.place">Riyadh, Saudi Arabia</span>
+              </div>
+              <h3 class="timeline-role" data-i18n="exp.hayat.role">IT Support Specialist</h3>
+              <p class="timeline-company" data-i18n="exp.hayat.company">Hayat Health Care</p>
+              <ul class="timeline-points">
+                <li data-i18n="exp.hayat.p1">Installed and configured operating systems and business applications.</li>
+                <li data-i18n="exp.hayat.p2">Diagnosed and resolved hardware and software issues.</li>
+                <li data-i18n="exp.hayat.p3">Configured printers and supported endpoint connectivity.</li>
+                <li data-i18n="exp.hayat.p4">Connected computers to the organizational domain and maintained the company website.</li>
+              </ul>
+            </div>
+          </article>
 
-/* ============================================================
- * STEPS
- * ============================================================ */
-const STEPS = [
+          <article class="timeline-item reveal">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="timeline-card">
+              <div class="timeline-meta">
+                <span class="timeline-date" data-i18n="exp.fab.date">Sep 2020 – Nov 2020</span>
+                <span class="timeline-place" data-i18n="exp.fab.place">Hail, Saudi Arabia</span>
+              </div>
+              <h3 class="timeline-role" data-i18n="exp.fab.role">Web Developer (COOP)</h3>
+              <p class="timeline-company" data-i18n="exp.fab.company">FABLAB Hail</p>
+              <ul class="timeline-points">
+                <li data-i18n="exp.fab.p1">Designed databases based on project requirements.</li>
+                <li data-i18n="exp.fab.p2">Developed user interfaces for web applications.</li>
+                <li data-i18n="exp.fab.p3">Integrated application interfaces with databases.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
 
-/* neofetch */
-{ cmd: 'neofetch --profile',
-  out: () => `
-<div class="neo">
-  <div class="na">${ART}</div>
-  <div>
-    <div class="nrow"><span class="nk">user@host</span><span style="color:var(--gr3)"> ── </span><span class="nv">abdulkrem@portfolio</span></div>
-    <div class="nrow" style="color:var(--gr3);border-bottom:1px solid #183018;margin-bottom:8px;padding-bottom:4px;">──────────────────────────────</div>
-    <div class="nrow"><span class="nk">Name</span><span class="nv">Abdulkrem Al Shammari (Al-Saif)</span></div>
-    <div class="nrow"><span class="nk">Role</span><span class="nv">Junior Data Scientist</span></div>
-    <div class="nrow"><span class="nk">Location</span><span class="nv">Riyadh, Saudi Arabia 🇸🇦</span></div>
-    <div class="nrow"><span class="nk">GitHub</span><a href="https://github.com/ABDULKREM-AL-SAIF" target="_blank">ABDULKREM-AL-SAIF</a></div>
-    <div class="nrow"><span class="nk">LinkedIn</span><a href="https://www.linkedin.com/in/abdulkremalsaif/" target="_blank">abdulkremalsaif</a></div>
-    <div class="nrow"><span class="nk">Portfolio</span><a href="https://abdulkrem-al-saif.github.io/about" target="_blank">abdulkrem-al-saif.github.io</a></div>
-    <div class="nrow"><span class="nk">OS</span><span class="nv">Ubuntu 24.04 LTS x86_64</span></div>
-    <div class="nrow"><span class="nk">Shell</span><span class="nv"> bash 5.2.21 / Python 3.12</span></div>
-    <div class="nrow"><span class="nk">Uptime</span><span class="nv">∞ (always learning)</span></div>
-    <div class="nrow"><span class="nk">Status</span><span style="color:var(--gr)">● open to opportunities</span></div>
-    <div class="nclr">
-      <div class="nc" style="background:#0e1512"></div>
-      <div class="nc" style="background:#7ecfa0"></div>
-      <div class="nc" style="background:#5ecad8"></div>
-      <div class="nc" style="background:#b89ed4"></div>
-      <div class="nc" style="background:#d4956a"></div>
-      <div class="nc" style="background:#c8b84a"></div>
-      <div class="nc" style="background:#c87878"></div>
-      <div class="nc" style="background:#cce0d4"></div>
-    </div>
-  </div>
-</div>` },
+    <!-- Projects -->
+    <section class="section section-alt" id="projects">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="proj.eyebrow">Projects</span></p>
+          <h2 class="section-title" data-i18n-html="proj.title">Things I've <span class="text-accent">built &amp; explored</span></h2>
+          <p class="section-lead" data-i18n="proj.lead">A selection of projects spanning data analysis, machine learning, and web application development.</p>
+        </div>
 
-/* summary */
-{ cmd: 'cat summary.txt',
-  out: () => `
-<div class="smry">
-  I am a Junior Data Scientist with a solid foundation in Computer Science.<br>
-  I specialize in <span style="color:var(--cy)">transforming raw data</span> into actionable insights<br>
-  through <span style="color:var(--gr)">Data Storytelling</span> and <span style="color:var(--or)">Visualization</span>.
-</div>` },
+        <div class="projects-grid">
+          <article class="project-card reveal">
+            <div class="project-top">
+              <div class="project-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
+              <span class="project-tag" data-i18n="proj.tag.webapp">Web App</span>
+            </div>
+            <h3 class="project-title" data-i18n="proj.p1.title">Administrative Circulars &amp; Decisions System</h3>
+            <p class="project-desc" data-i18n="proj.p1.desc">An internal web application for managing administrative circulars and decisions, featuring department-based access permissions and automated Excel data import with an AI-assisted workflow to speed up processing.</p>
+            <div class="project-tech">
+              <span>Python</span><span>FastAPI</span><span>SQLAlchemy</span><span>SQLite</span><span>NGINX</span>
+            </div>
+          </article>
 
-/* work experience */
-{ cmd: 'cat work_experience.json',
-  out: () => `
-<div class="cards">
-  <div class="cmt">// 2 positions — sorted by date desc</div>
-  <div class="g2">
-    <div class="card">
-      <div class="ct">💼 Desktop Support</div>
-      <div class="co">AL-HAYAT National Hospitals Group</div>
-      <div class="cd">📅 05/2025 – Present | Riyadh, KSA</div>
-      <ul class="cl">
-        <li>Formatted devices and software installation</li>
-        <li>Connecting printers and computers to the domain</li>
-        <li>Bug fixing and technical troubleshooting</li>
-      </ul>
-    </div>
-    <div class="card">
-      <div class="ct">🌐 Web Developer — COOP</div>
-      <div class="co">FABLAB Hail</div>
-      <div class="cd">📅 09/2020 – 11/2020 | Ha'il, KSA</div>
-      <ul class="cl">
-        <li>Database design based on project needs</li>
-        <li>Building a user interface</li>
-        <li>Linking UI to the database</li>
-      </ul>
-    </div>
-  </div>
-</div>` },
+          <article class="project-card reveal">
+            <div class="project-top">
+              <div class="project-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19h16M7 16V8m5 8V5m5 11v-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
+              <span class="project-tag" data-i18n="proj.tag.data">Data Analysis</span>
+            </div>
+            <h3 class="project-title" data-i18n="proj.p2.title">University Ranking Analysis</h3>
+            <p class="project-desc" data-i18n="proj.p2.desc">Compared three university-ranking systems using Pandas and Plotly, visualizing the results to support meaningful university comparisons and recommendations.</p>
+            <div class="project-tech">
+              <span>Pandas</span><span>Plotly</span><span>Python</span>
+            </div>
+          </article>
 
-/* projects */
-{ cmd: 'ls -lh projects/',
-  out: () => `
-<div class="cards">
-  <div class="cmt">// 5 projects found</div>
-  <div class="g2">
-    <div class="card">
-      <div class="ct">📊 University Ranking Analysis</div>
-      <p style="font-size:.83em;color:#8aaa8a;margin:5px 0">Analysis of three ranking types to recommend the best universities for guidelines.</p>
-      <div class="ctool"><span>$</span> pip install pandas plotly &nbsp;·&nbsp; Tools: Pandas · Plotly</div>
-    </div>
-    <div class="card">
-      <div class="ct">🚗 Saudi Used Cars Prediction</div>
-      <p style="font-size:.83em;color:#8aaa8a;margin:5px 0">Storytelling that shifts perspectives on the Saudi used car market.</p>
-      <div class="ctool"><span>$</span> streamlit run app.py &nbsp;·&nbsp; Tools: YData · Sweetviz · Streamlit · LR</div>
-    </div>
-    <div class="card">
-      <div class="ct">⚽ Football Transfer Prediction</div>
-      <p style="font-size:.83em;color:#8aaa8a;margin:5px 0">ML models to predict transfer prices and assign descriptive categories.</p>
-      <div class="ctool"><span>$</span> python train.py &nbsp;·&nbsp; Tools: Linear Reg · Logistic Reg</div>
-    </div>
-    <div class="card">
-      <div class="ct">💼 Jadarat Jobs Analysis</div>
-      <p style="font-size:.83em;color:#8aaa8a;margin:5px 0">Storytelling to connect jobs data from Jadarat 2023 through visualization.</p>
-      <div class="ctool"><span>$</span> streamlit run jadarat.py &nbsp;·&nbsp; Tools: Pandas · YData · Plotly</div>
-    </div>
-    <div class="card">
-      <div class="ct">😊 World Happiness Report</div>
-      <p style="font-size:.83em;color:#8aaa8a;margin:5px 0">Analysis of the world's happiest countries from 2015 to 2019.</p>
-      <div class="ctool"><span>$</span> jupyter notebook happiness.ipynb &nbsp;·&nbsp; Tools: Pandas · Plotly</div>
-    </div>
-  </div>
-</div>` },
+          <article class="project-card reveal">
+            <div class="project-top">
+              <div class="project-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 17h14l-1.2-4.5A2 2 0 0 0 15.9 11H8.1a2 2 0 0 0-1.9 1.5L5 17Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="8.5" cy="17" r="1.5" stroke="currentColor" stroke-width="1.7"/><circle cx="15.5" cy="17" r="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
+              </div>
+              <span class="project-tag" data-i18n="proj.tag.ml">Machine Learning</span>
+            </div>
+            <h3 class="project-title" data-i18n="proj.p3.title">Saudi Used Cars Prediction</h3>
+            <p class="project-desc" data-i18n="proj.p3.desc">Performed data cleaning and exploratory data analysis on Saudi used-car data, built a linear-regression prediction workflow, and presented insights through an interactive Streamlit app.</p>
+            <div class="project-tech">
+              <span>Python</span><span>EDA</span><span>Regression</span><span>Streamlit</span>
+            </div>
+          </article>
 
-/* education */
-{ cmd: 'cat education.yml',
-  out: () => `
-<div class="cards">
-  <div class="g2">
-    <div class="card">
-      <div class="ct">🎓 Bachelor's in Computer Science</div>
-      <div class="co">Hail University</div>
-      <div class="cd">📅 01/2015 – 10/2021 | Ha'il, KSA</div>
-      <p style="font-size:.82em;color:#8aaa8a;margin-top:6px">Core: Algorithms · OOP · Databases · Networks · OS</p>
-    </div>
-    <div class="card">
-      <div class="ct">📚 Data Science &amp; ML Bootcamp</div>
-      <div class="co">Tuwaiq Academy</div>
-      <div class="cd">📅 10/2024 – 11/2024 | Riyadh, KSA</div>
-      <ul class="cl" style="margin-top:7px">
-        <li><span style="color:var(--cy)">Analysis:</span> NumPy · Pandas · YData</li>
-        <li><span style="color:var(--cy)">Visualization:</span> Matplotlib · Seaborn · Plotly</li>
-        <li><span style="color:var(--cy)">ML:</span> Classical · Computer Vision · NLP</li>
-        <li><span style="color:var(--cy)">Data Ops:</span> SQL · Web Scraping</li>
-      </ul>
-    </div>
-  </div>
-</div>` },
+          <article class="project-card reveal">
+            <div class="project-top">
+              <div class="project-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M12 4v4l3 2 3-1M12 20v-4l-3-2-3 1M4 12h4l2-3-1-3M20 12h-4l-2 3 1 3" stroke="currentColor" stroke-width="1.4"/></svg>
+              </div>
+              <span class="project-tag" data-i18n="proj.tag.ml">Machine Learning</span>
+            </div>
+            <h3 class="project-title" data-i18n="proj.p4.title">Football Players Transfer Prediction</h3>
+            <p class="project-desc" data-i18n="proj.p4.desc">Developed regression and classification workflows to estimate football players' transfer values and assign descriptive categories.</p>
+            <div class="project-tech">
+              <span>Regression</span><span>Classification</span><span>Python</span>
+            </div>
+          </article>
 
-/* skills */
-{ cmd: 'htop --skills',
-  out: () => {
-    const sk = [
-      ['Python',           80, '4/5'],
-      ['Java',             80, '4/5'],
-      ['Linux OS',         60, '3/5'],
-      ['SQL',              60, '3/5'],
-      ['Front-End',        60, '3/5'],
-      ['Data Analysis',    60, '3/5'],
-      ['OOP',              60, '3/5'],
-      ['Flask Back-End',   60, '3/5'],
-      ['EDA',              40, '2/5'],
-      ['Data Storytelling',40, '2/5'],
-      ['Machine Learning', 40, '2/5'],
-      ['Data Visualization',40,'2/5'],
-      ['Data Mining',      40, '2/5'],
-    ];
-    return `<div class="sk-out">
-      <div class="cmt">// htop: skill utilization — self-assessed rating</div>
-      <div class="sk-g">
-        ${sk.map(([n, p, r]) => `
+          <article class="project-card reveal">
+            <div class="project-top">
+              <div class="project-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18v10H3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M3 13h18" stroke="currentColor" stroke-width="1.7"/></svg>
+              </div>
+              <span class="project-tag" data-i18n="proj.tag.data">Data Analysis</span>
+            </div>
+            <h3 class="project-title" data-i18n="proj.p5.title">Jadarat Jobs Analysis</h3>
+            <p class="project-desc" data-i18n="proj.p5.desc">Analyzed job market data from Jadarat (2023) and built a visual storytelling narrative to connect insights with clear, compelling visualizations.</p>
+            <div class="project-tech">
+              <span>Pandas</span><span>YData</span><span>Plotly</span><span>Streamlit</span>
+            </div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-top">
+              <div class="project-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 12h17M12 4c2.5 2.2 4 4.9 4 8s-1.5 5.8-4 8c-2.5-2.2-4-4.9-4-8s1.5-5.8 4-8Z" stroke="currentColor" stroke-width="1.4"/></svg>
+              </div>
+              <span class="project-tag" data-i18n="proj.tag.data">Data Analysis</span>
+            </div>
+            <h3 class="project-title" data-i18n="proj.p6.title">World Happiness Report</h3>
+            <p class="project-desc" data-i18n="proj.p6.desc">Analyzed global happiness data from 2015 to 2019 to explore trends and compare the happiest countries over time.</p>
+            <div class="project-tech">
+              <span>Pandas</span><span>Plotly</span><span>Python</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section class="section" id="education">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="edu.eyebrow">Education</span></p>
+          <h2 class="section-title" data-i18n-html="edu.title">Learning &amp; <span class="text-accent">credentials</span></h2>
+          <p class="section-lead" data-i18n="edu.lead">The academic foundation and training that support my work in data and technology.</p>
+        </div>
+
+        <div class="edu-grid">
+          <article class="edu-card reveal">
+            <div class="edu-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 8 9-4 9 4-9 4-9-4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 10v4c0 1.7 2.2 3 5 3s5-1.3 5-3v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div class="edu-body">
+              <span class="edu-date" data-i18n="edu.bsc.date">2015 – 2021</span>
+              <h3 class="edu-title" data-i18n="edu.bsc.title">BSc in Computer Science</h3>
+              <p class="edu-place" data-i18n="edu.bsc.place">Hail University · Hail, Saudi Arabia</p>
+              <p class="edu-note" data-i18n="edu.bsc.note">Built a solid foundation in computing, programming, and problem solving.</p>
+            </div>
+          </article>
+
+          <article class="edu-card reveal">
+            <div class="edu-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 14.8 8.2 20.5 9l-4.2 4.1 1 5.9-5.3-2.9L6.7 19l1-5.9L3.5 9l5.7-.8L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="edu-body">
+              <span class="edu-date" data-i18n="edu.tuwaiq.date">Oct 2024 – Nov 2024</span>
+              <h3 class="edu-title" data-i18n="edu.tuwaiq.title">Data Science &amp; Machine Learning</h3>
+              <p class="edu-place" data-i18n="edu.tuwaiq.place">Tuwaiq Academy · Riyadh, Saudi Arabia</p>
+              <p class="edu-note" data-i18n="edu.tuwaiq.note">Hands-on training in NumPy, Pandas, visualization (Matplotlib, Seaborn, Plotly), classical ML, computer vision, NLP, SQL, and web scraping.</p>
+            </div>
+          </article>
+
+          <article class="edu-card reveal">
+            <div class="edu-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 20 6v5c0 5.25-3.4 7.9-8 10-4.6-2.1-8-4.75-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="edu-body">
+              <span class="edu-date" data-i18n="edu.sce.date">Apr 2025 – Present</span>
+              <h3 class="edu-title" data-i18n="edu.sce.title">Saudi Council of Engineers</h3>
+              <p class="edu-place" data-i18n="edu.sce.place">Specialist Membership · Saudi Arabia</p>
+              <p class="edu-note" data-i18n="edu.sce.note">Official professional accreditation granting the legal right to practice the profession.</p>
+            </div>
+          </article>
+
+          <article class="edu-card reveal">
+            <div class="edu-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21a9 9 0 1 0-9-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 21l6-6M7 3v4H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="edu-body">
+              <span class="edu-date" data-i18n="edu.learn.date">Ongoing</span>
+              <h3 class="edu-title" data-i18n="edu.learn.title">Continuous Learning</h3>
+              <p class="edu-place" data-i18n="edu.learn.place">Self-driven growth</p>
+              <p class="edu-note" data-i18n="edu.learn.note">Always exploring new tools and ideas in data science, machine learning, and software development.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section section-alt" id="contact">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="contact-intro reveal">
+            <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="contact.eyebrow">Contact</span></p>
+            <h2 class="section-title" data-i18n-html="contact.title">Let's <span class="text-accent">connect</span></h2>
+            <p data-i18n="contact.lead">
+              I'm open to new opportunities, collaborations, and interesting data problems.
+              Feel free to reach out — I'll be happy to get in touch.
+            </p>
+            <a class="btn btn-primary" href="mailto:abdulkrem.alsaif@gmail.com">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m22 6-10 7L2 6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span data-i18n="contact.cta">Say hello</span>
+            </a>
+          </div>
+
+          <div class="contact-cards reveal">
+            <a class="contact-card" href="mailto:abdulkrem.alsaif@gmail.com">
+              <div class="contact-card-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m22 6-10 7L2 6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="contact-card-body">
+                <span class="contact-label" data-i18n="contact.email.label">Email</span>
+                <span class="contact-value">abdulkrem.alsaif@gmail.com</span>
+              </div>
+            </a>
+
+            <a class="contact-card" href="tel:+966533615576">
+              <div class="contact-card-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07A19.5 19.5 0 0 1 5.17 12.8 19.8 19.8 0 0 1 2.11 4.14 2 2 0 0 1 4.09 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.98.72 2.92a2 2 0 0 1-.45 2.11L8.09 10a16 16 0 0 0 5.91 5.91l1.27-1.27a2 2 0 0 1 2.11-.45c.94.35 1.92.59 2.92.72A2 2 0 0 1 22 16.9Z" stroke="currentColor" stroke-width="1.7"/></svg>
+              </div>
+              <div class="contact-card-body">
+                <span class="contact-label" data-i18n="contact.phone.label">Phone</span>
+                <span class="contact-value phone-ltr" dir="ltr">+966 53 361 5576</span>
+              </div>
+            </a>
+
+            <a class="contact-card" href="https://linkedin.com/in/abdulkremalsaif" target="_blank" rel="noopener noreferrer">
+              <div class="contact-card-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.61 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM3.56 20.45h3.56V9H3.56v11.45Z"/></svg>
+              </div>
+              <div class="contact-card-body">
+                <span class="contact-label">LinkedIn</span>
+                <span class="contact-value">linkedin.com/in/abdulkremalsaif</span>
+              </div>
+            </a>
+
+            <div class="contact-card contact-card-static">
+              <div class="contact-card-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.2a7 7 0 1 1 14 0c0 5-7 11.2-7 11.2Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.7" stroke="currentColor" stroke-width="1.7"/></svg>
+              </div>
+              <div class="contact-card-body">
+                <span class="contact-label" data-i18n="contact.location.label">Location</span>
+                <span class="contact-value" data-i18n="contact.location.value">Riyadh, Saudi Arabia</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark">AA</span>
         <div>
-          <div class="sk-l"><span class="sk-n">${n}</span><span class="sk-p">${r} &nbsp;<span style="color:var(--gr3)">${'●'.repeat(Math.round(p/20))}${'○'.repeat(5-Math.round(p/20))}</span></span></div>
-          <div class="sk-b"><div class="sk-f" data-p="${p}"></div></div>
-        </div>`).join('')}
+          <p class="footer-name" data-i18n="name.full">Abdulkarim Al Shammari</p>
+          <p class="footer-copy">&copy; <span id="year"></span> &middot; <span data-i18n="footer.built">Built with care.</span></p>
+        </div>
       </div>
-    </div>`;
-  },
-  after: () => {
-    setTimeout(() => {
-      document.querySelectorAll('.sk-f').forEach(el => { el.style.width = el.dataset.p + '%'; });
-    }, 120);
-  }
-},
-
-/* organizations */
-{ cmd: 'cat organizations.json',
-  out: () => `
-<div class="cards">
-  <div class="card org-c" style="border-left-color:var(--am);max-width:500px">
-    <div class="ct" style="color:var(--am)">🏛️ Saudi Council of Engineers</div>
-    <div class="co" style="color:var(--am)">Specialist Member</div>
-    <div class="cd">📅 04/2025 – Present | Saudi Arabia</div>
-    <p style="font-size:.84em;color:#9a8a60;margin-top:8px">
-      Membership grants the legal right to practice the profession as an official professional accreditation.
-    </p>
-  </div>
-</div>` },
-
-/* personal */
-{ cmd: 'cat personal.yml',
-  out: () => `
-<div class="cards">
-  <div class="g2">
-    <div class="card">
-      <div class="ct">🌐 Languages</div>
-      <ul class="cl">
-        <li>Arabic — <span style="color:var(--gr)">Full Professional &nbsp;●●●●●</span></li>
-        <li>English — <span style="color:var(--or)">Professional Working ●●●○○</span></li>
-      </ul>
+      <div class="footer-links">
+        <a href="https://linkedin.com/in/abdulkremalsaif" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.61 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM3.56 20.45h3.56V9H3.56v11.45Z"/></svg>
+        </a>
+        <a href="https://github.com/ABDULKREM-AL-SAIF" target="_blank" rel="noopener noreferrer" aria-label="GitHub / Website">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49v-1.72c-2.78.62-3.37-1.37-3.37-1.37-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.85.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.05A9.36 9.36 0 0 1 12 6.95c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9v2.82c0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/></svg>
+        </a>
+        <a href="mailto:abdulkrem.alsaif@gmail.com" aria-label="Email">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m22 6-10 7L2 6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="footer-top" href="#home" aria-label="Back to top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
     </div>
-    <div class="card">
-      <div class="ct">🎯 Interests</div>
-      <ul class="cl">
-        <li>CPU Design &amp; Development</li>
-        <li>Continuous Learning</li>
-        <li>Data Science &amp; AI</li>
-      </ul>
-    </div>
-  </div>
-</div>` },
+  </footer>
 
-/* links */
-{ cmd: 'cat links.json',
-  out: () => `
-<div class="jout">
-  {<br>
-  &nbsp;&nbsp;<span class="jk">"github"</span>: <span class="jv">"<a href="https://github.com/ABDULKREM-AL-SAIF" target="_blank">github.com/ABDULKREM-AL-SAIF</a>"</span>,<br>
-  &nbsp;&nbsp;<span class="jk">"linkedin"</span>: <span class="jv">"<a href="https://www.linkedin.com/in/abdulkremalsaif/" target="_blank">linkedin.com/in/abdulkremalsaif</a>"</span>,<br>
-  &nbsp;&nbsp;<span class="jk">"portfolio"</span>: <span class="jv">"<a href="https://abdulkrem-al-saif.github.io/about" target="_blank">abdulkrem-al-saif.github.io/about</a>"</span><br>
-  }
-</div>` },
-
-];
-
-/* ============================================================
- * STEP RUNNER
- * ============================================================ */
-let si = 0;
-
-function nextStep() {
-  if (si >= STEPS.length) {
-    addBr();
-    const last = document.createElement('div');
-    last.innerHTML = pr() + '<span class="cur"></span>';
-    tbody.appendChild(last);
-    sd();
-    return;
-  }
-  const s = STEPS[si++];
-  if (si > 1) addBr();
-  typeCmd(s.cmd, () => {
-    addOut(s.out(), s.after);
-    setTimeout(nextStep, 560);
-  });
-}
-
-function startTerm() { nextStep(); }
-
-window.addEventListener('load', runBoot);
-</script>
+  <script src="script.js"></script>
 </body>
 </html>
